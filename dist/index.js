@@ -256,22 +256,19 @@ var StatusState;
 })(StatusState || (exports.StatusState = StatusState = {}));
 function setStatus(status) {
     return __awaiter(this, void 0, void 0, function* () {
-        return new Promise(resolve => {
-            try {
-                const myToken = core.getInput('token');
-                const octokit = github.getOctokit(myToken);
-                core.debug(JSON.stringify(status));
-                octokit.rest.repos.createCommitStatus(status).then(response => {
-                    core.debug(`GitHub Commit Status Response State: ${response.data.state}`);
-                    core.debug(JSON.stringify(response));
-                    resolve(true);
-                });
-            }
-            catch (err) {
-                core.error(err instanceof Error ? err : String(err));
-                resolve(false);
-            }
-        });
+        try {
+            const myToken = core.getInput('token');
+            const octokit = github.getOctokit(myToken);
+            core.debug(JSON.stringify(status));
+            const response = yield octokit.rest.repos.createCommitStatus(status);
+            core.debug(`GitHub Commit Status Response State: ${response.data.state}`);
+            core.debug(JSON.stringify(response));
+            return true;
+        }
+        catch (err) {
+            core.error(err instanceof Error ? err : String(err));
+            return false;
+        }
     });
 }
 exports.setStatus = setStatus;

@@ -20,6 +20,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  jest.restoreAllMocks()
   nock.isDone()
   nock.cleanAll()
 })
@@ -52,4 +53,15 @@ describe('GitHub Status', () => {
     expect(conclusion).toEqual(true)
     console.log(`GitHub Status Set Correctly Conclusion: ${conclusion}`)
   }, 500)
+
+  test('reports the error and returns false when GitHub rejects the status', async () => {
+    const error = jest.spyOn(core, 'error').mockImplementation(() => {})
+    const request = nock('https://api.github.com')
+      .post('/repos/owner/repo/statuses/sha12345', { state: 'pending' })
+      .reply(422, { message: 'Validation Failed' })
+
+    await expect(setStatus({ owner: 'owner', repo: 'repo', sha: 'sha12345', state: 'pending' })).resolves.toBe(false)
+    request.done()
+    expect(error).toHaveBeenCalledTimes(1)
+  })
 })
