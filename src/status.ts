@@ -1,4 +1,3 @@
-/* eslint-disable  @typescript-eslint/no-explicit-any */
 import * as core from '@actions/core'
 import * as github from '@actions/github'
 
@@ -9,30 +8,22 @@ export enum StatusState {
   GOOD = 'success'
 }
 
-export interface CommitStatus {
-  owner: string
-  repo: string
-  sha: string
-  state: StatusState
-  target_url?: string
-  description?: string
-  context?: string
-}
+type Octokit = ReturnType<typeof github.getOctokit>
+export type CommitStatus = NonNullable<Parameters<Octokit['rest']['repos']['createCommitStatus']>[0]>
 
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
-export async function setStatus(status: any): Promise<boolean> {
+export async function setStatus(status: CommitStatus): Promise<boolean> {
   return new Promise(resolve => {
     try {
       const myToken: string = core.getInput('token')
       const octokit = github.getOctokit(myToken)
-      core.debug(status)
+      core.debug(JSON.stringify(status))
       octokit.rest.repos.createCommitStatus(status).then(response => {
         core.debug(`GitHub Commit Status Response State: ${response.data.state}`)
         core.debug(JSON.stringify(response))
         resolve(true)
       })
-    } catch (err: any) {
-      core.error(err)
+    } catch (err) {
+      core.error(err instanceof Error ? err : String(err))
       resolve(false)
     }
   })

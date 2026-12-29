@@ -34,7 +34,7 @@ describe('GitHub Status', () => {
     }
 
     const mockBodyData = {
-      state: 'success',
+      state: 'success' as const,
       target_url: core.getInput('status_url') || '',
       description: `(√):10 + (×):0 + I:1 + S:1 = Tot:12`,
       context: `End-Test Results`

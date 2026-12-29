@@ -245,7 +245,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.setStatus = exports.StatusState = void 0;
-/* eslint-disable  @typescript-eslint/no-explicit-any */
 const core = __importStar(__nccwpck_require__(2186));
 const github = __importStar(__nccwpck_require__(5438));
 var StatusState;
@@ -255,14 +254,13 @@ var StatusState;
     StatusState["PEND"] = "pending";
     StatusState["GOOD"] = "success";
 })(StatusState || (exports.StatusState = StatusState = {}));
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types, @typescript-eslint/no-explicit-any
 function setStatus(status) {
     return __awaiter(this, void 0, void 0, function* () {
         return new Promise(resolve => {
             try {
                 const myToken = core.getInput('token');
                 const octokit = github.getOctokit(myToken);
-                core.debug(status);
+                core.debug(JSON.stringify(status));
                 octokit.rest.repos.createCommitStatus(status).then(response => {
                     core.debug(`GitHub Commit Status Response State: ${response.data.state}`);
                     core.debug(JSON.stringify(response));
@@ -270,7 +268,7 @@ function setStatus(status) {
                 });
             }
             catch (err) {
-                core.error(err);
+                core.error(err instanceof Error ? err : String(err));
                 resolve(false);
             }
         });
